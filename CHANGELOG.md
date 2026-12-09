@@ -1,5 +1,9 @@
 # se-aurora changelog
 
+## 1.3.5 — 2026-12-09
+
+- Declare Anomaly owned-product demand (velocity, depth, Hi-Z, history, reactive mask) while enabled and release it on disposal, so Anomaly can skip producers nobody needs; older Anomaly hosts keep their existing behavior.
+
 ## 1.3.4 — 2026-10-24
 
 - Read animation time from Anomaly RenderClock.FrameSeconds on both renderers.

@@ -40,6 +40,7 @@ public class Plugin : IPlugin
 
     public void Dispose()
     {
+        AnomalyConsumerDemand.Release();
         ConfigStorage.FlushPending(true);
         AuroraRenderer.Publish(null);
         AuroraSampler.OnSessionUnloading();
@@ -50,6 +51,7 @@ public class Plugin : IPlugin
 
     public void Update()
     {
+        AnomalyConsumerDemand.Update(Config.Current.Enabled);
         PluginStatusPage.TryInstall("Aurora Borealis", Config.ShowStatus);
         AnomalyRenderer.Observe();
         AnomalyTerminalHook.TryInstall();
