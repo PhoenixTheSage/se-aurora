@@ -6,8 +6,11 @@ using VRage.Utils;
 namespace ClientPlugin.Aurora;
 
 /// <summary>
-/// Game/render-thread uniforms for the Anomaly AfterAtmosphere fullscreen program.
+/// Uniforms for the Anomaly AfterAtmosphere fullscreen program.
 /// Does not compile or draw; Anomaly owns the pass.
+/// The game thread only calls <see cref="Publish"/>. <see cref="PushUniforms"/> runs in
+/// Anomaly's pass callback and nowhere else: the host holds its program lock and an open
+/// renderer frame there, so host calls from another thread under our locks deadlock.
 /// </summary>
 public static class AuroraRenderer
 {

@@ -1,5 +1,9 @@
 # se-aurora changelog
 
+## 1.3.6 — 2026-12-23
+
+- Fix a freeze on Vulkan when the aurora is enabled, disabled or recolored. The game thread and Anomaly's pass callback both pushed textures, uniforms and the pass switch; since SE-Vulkan submits frames on its own thread, the two could wait on each other's locks forever. Only the pass callback pushes now, as on DX11.
+
 ## 1.3.5 — 2026-12-09
 
 - Declare Anomaly owned-product demand (velocity, depth, Hi-Z, history, reactive mask) while enabled and release it on disposal, so Anomaly can skip producers nobody needs; older Anomaly hosts keep their existing behavior.

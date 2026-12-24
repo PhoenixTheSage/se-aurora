@@ -1,11 +1,14 @@
 using System;
 using SharpDX.Direct3D11;
 using VRageMath;
-namespace ClientPlugin { public class Plugin { public const string Name="AuroraRegression"; public static Plugin Instance => null; public string UpdateStatus => "fixture"; } }
+namespace ClientPlugin.Aurora { public static class AuroraSampler { public static int Updates; public static void Update(){Updates++;} public static void OnSessionUnloading(){} } }
+namespace ClientPlugin.Settings.Layouts { public class Simple {} }
+namespace VRage.Plugins { public interface IPlugin : IDisposable { void Init(object gameInstance); void Update(); } }
 namespace ClientPlugin.Settings {
- public static class PluginStatusPage { public static string RendererLine => "fixture"; public static string Status => "fixture"; public static string ProgramStatus(string id) => "fixture"; }
+ public static class PluginStatusPage { public static void TryInstall(string name, Action show, Action populate=null){} public static string RendererLine => "fixture"; public static string Status => "fixture"; public static string ProgramStatus(string id) => "fixture"; }
+ public class SettingsGenerator { public object Dialog => null; public void SetLayout<T>(){} }
  public class PluginStatusScreen { public PluginStatusScreen(string text, string title) {} }
- public static class ConfigStorage { public static int Saves; public static ClientPlugin.Config Load()=>new ClientPlugin.Config(); public static void Save(ClientPlugin.Config c){Saves++;} }
+ public static class ConfigStorage { public static int Saves; public static ClientPlugin.Config Load()=>new ClientPlugin.Config(); public static void Save(ClientPlugin.Config c){Saves++;} public static void FlushPending(bool force=false){} }
 }
 namespace ClientPlugin.Settings.Elements {
  [AttributeUsage(AttributeTargets.Property|AttributeTargets.Method,AllowMultiple=true)] public class SeparatorAttribute(string label):Attribute;

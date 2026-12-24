@@ -41,6 +41,30 @@ static class Program
   Config.Current.ColorPreset=AuroraColorPreset.Custom;var storedTop=Config.Current.TopColor;setter.Invoke(null,new object[]{true,new Color(2,7,11)});
   Check(Config.Current.TopColor==storedTop,"Existing custom endpoint changed");
  }
+ // SE-Vulkan submits frames on its own thread: the callback runs inside the host's program lock
+ // while the game thread runs Plugin.Update. Update must finish without waiting for that frame.
+ static void GameThreadDuringOpenFrame()
+ {
+  int route=ClientPlugin.Backend.RendererRoute.Active;ClientPlugin.Backend.RendererRoute.Active=2;
+  var plugin=new ClientPlugin.Plugin();
+  Config.Current.Enabled=true;Config.Current.NightOnly=false;
+  AuroraRenderer.Publish(new AuroraSnapshot(Vector3D.Zero,61500,63000,Vector3.UnitY,1,800000,1000000,60000));
+  foreach(string change in new[]{"enable","recolor","disable"})
+  {
+   Config.Current.Enabled=change!="disable";if(change=="recolor")AuroraTextures.MarkRampDirty();
+   Task update=null;bool finished=false;
+   FullscreenPassRegistry.SubmitFrame(()=>
+   {
+    update=Task.Run(()=>plugin.Update());finished=update.Wait(3000);
+    // With the old game-thread push the callback would now deadlock; skip it and report instead.
+    if(finished)OwnedPassRegistry.Draw(null);
+   });
+   Check(finished,"Game thread waited for the open frame on "+change);
+   Check(FullscreenPassRegistry.Enabled==Config.Current.Enabled,"Pass callback did not apply "+change);
+   if(change=="recolor")Check(ReferenceEquals(BufferCatalog.Entries["aurora.ramp"].Rgba,AuroraTextures.Ramp.Rgba),"Pass callback did not publish the new colors");
+  }
+  Config.Current.Enabled=true;ClientPlugin.Backend.RendererRoute.Active=route;
+ }
  sealed class LostException:Exception {public LostException(){HResult=unchecked((int)0x887A0006);}}
  static void Main()
  {
@@ -67,6 +91,7 @@ static class Program
    Check(AnomalyBridge.SetPassEnabled(true)&&FullscreenPassRegistry.EnabledCalls==enables,"Unchanged enabled state renotified");
    for(int i=0;i<20;i++){BufferCatalog.ResolutionChanged();Check(AuroraTextures.EnsureCreated(Config.Current),"DRS made pixels pending");Check(ReferenceEquals(originalNoise,AuroraTextures.Noise)&&ReferenceEquals(originalRamp,AuroraTextures.Ramp),"DRS recreated fixed textures");}
    Check(originalNoise.Rgba!=null&&originalRamp.Rgba!=null,"DRS retired live CPU pixels");
+   GameThreadDuringOpenFrame();
    Config.Current.NightOnly=false;AuroraRenderer.Publish(new AuroraSnapshot(Vector3D.Zero,61500,63000,Vector3.UnitY,1,800000,1000000,60000));
    AuroraRenderer.PushUniforms();Check(FullscreenPassRegistry.Enabled&&FullscreenPassRegistry.Uniforms[35]==1000,"Renderer did not enable matched distance contract");
    AuroraTextures.MarkRampDirty();PublishedBuffer.UploadFailure=new InvalidOperationException("upload fixture");int errors=VRage.Utils.MyLog.Default.Errors;

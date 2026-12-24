@@ -60,9 +60,10 @@ public class Plugin : IPlugin
             return;
         try
         {
+            // Uniforms, textures and the pass switch belong to the Anomaly pass callback
+            // (AuroraRenderer.PushUniforms). On Vulkan it runs on a frame thread inside
+            // Anomaly's program lock, so pushing them from here too deadlocks the game.
             AuroraSampler.Update();
-            if (AnomalyRenderer.AllowGuestWork)
-                AuroraRenderer.PushUniforms();
         }
         catch (Exception e)
         {

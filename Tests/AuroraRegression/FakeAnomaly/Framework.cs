@@ -12,12 +12,16 @@ namespace ClientPlugin.Shaders
         public static float[] Uniforms;
         public static Exception UniformFailure;
         public static float DistanceScale;
+        // Anomaly holds its program lock while it runs pass callbacks and submits the frame.
+        public static readonly object Gate = new object();
+        public static void SubmitFrame(Action body) { lock (Gate) body(); }
         public static bool SetUniforms(string id, float[] values)
         {
             if (UniformFailure != null) throw UniformFailure;
-            Uniforms = (float[])values.Clone(); return true;
+            lock (Gate) Uniforms = (float[])values.Clone();
+            return true;
         }
-        public static bool SetEnabled(string id, bool enabled) { EnabledCalls++; Enabled = enabled; return true; }
+        public static bool SetEnabled(string id, bool enabled) { lock (Gate) { EnabledCalls++; Enabled = enabled; } return true; }
         public static bool SetVelocityDistanceScale(string id, float scale)
         { if (!AcceptScale) return false; DistanceScale = scale; return true; }
     }
@@ -25,7 +29,7 @@ namespace ClientPlugin.Shaders
     {
         public static bool HasDisplayTenant => false;
         public static Action<object> Draw;
-        public static void Register(string id, string slot, int priority, int temporal, Action<object> draw, int phase) { Draw = draw; }
+        public static void RegisterPortable(string id, string slot, int priority, int temporal, Action<object> draw, int phase) { Draw = draw; }
     }
 }
 namespace ClientPlugin.Buffers
@@ -36,7 +40,11 @@ namespace ClientPlugin.Buffers
         public byte[] Rgba;
         public static Exception UploadFailure;
         public void PublishRgba8(byte[] rgba, int width, int height)
-        { if (UploadFailure != null) throw UploadFailure; Rgba = rgba; }
+        {
+            if (UploadFailure != null) throw UploadFailure;
+            // A renderer upload from another thread waits until the open frame closes.
+            lock (ClientPlugin.Shaders.FullscreenPassRegistry.Gate) Rgba = rgba;
+        }
         public void Publish(object srv, IntPtr native, int width, int height) { Srv = srv; }
     }
     public static class BufferCatalog
