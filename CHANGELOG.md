@@ -1,6 +1,6 @@
 # se-aurora changelog
 
-## Unreleased
+## 1.3.7 — 2026-12-28
 
 - Fix the plugin failing to compile on Pulsar 2.5, which now compiles plugins against Anomaly's assembly: the settings color helpers were found twice.
 
