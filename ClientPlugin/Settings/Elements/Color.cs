@@ -25,7 +25,7 @@ internal class ColorAttribute : Attribute, IElement
     public List<Control> GetControls(string name, Func<object> propertyGetter, Action<object> propertySetter)
     {
         var defaultColor = (Color)propertyGetter();
-        var defaultColorHex = HasAlpha ? defaultColor.ToHexStringRgba() : defaultColor.ToHexStringRgb();
+        var defaultColorHex = HasAlpha ? Tools.Tools.ToHexStringRgba(defaultColor) : Tools.Tools.ToHexStringRgb(defaultColor);
 
         var sample = new MyGuiControlButton(visualStyle: MyGuiControlButtonStyleEnum.SquareSmall)
         {
@@ -44,7 +44,7 @@ internal class ColorAttribute : Attribute, IElement
 
         textBox.TextChanged += box =>
         {
-            if (HasAlpha ? box.Text.TryParseColorFromHexRgba(out var color) : box.Text.TryParseColorFromHexRgb(out color))
+            if (HasAlpha ? Tools.Tools.TryParseColorFromHexRgba(box.Text, out var color) : Tools.Tools.TryParseColorFromHexRgb(box.Text, out color))
             {
                 box.BorderColor = originalBorderColor;
                 box.BorderEnabled = false;
@@ -54,7 +54,7 @@ internal class ColorAttribute : Attribute, IElement
                 if (color != PropertyGetter())
                     PropertySetter(color);
                     
-                var text = HasAlpha ? color.ToHexStringRgba() : color.ToHexStringRgb();
+                var text = HasAlpha ? Tools.Tools.ToHexStringRgba(color) : Tools.Tools.ToHexStringRgb(color);
                 if (text != box.Text)
                     box.Text = text;
             }
